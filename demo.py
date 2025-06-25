@@ -22,6 +22,7 @@ LIGHT_BLUE = (0.65098039, 0.74117647, 0.85882353)
 
 
 def main():
+    print("Current working directory[1]:", os.getcwd())
     import time
     start = time.time()
     parser = argparse.ArgumentParser(description='AMR demo code')
@@ -40,6 +41,7 @@ def main():
     args = parser.parse_args()
 
     model, model_cfg = load_amr(args.checkpoint)
+    print("Current working directory[2]:", os.getcwd())
 
     device = torch.device('cuda') if torch.cuda.is_available() else torch.device('cpu')
     model = model.to(device)
@@ -55,19 +57,26 @@ def main():
     cfg = detectron2.config.get_cfg()
     cfg.merge_from_file(model_zoo.get_config_file("COCO-Detection/faster_rcnn_X_101_32x8d_FPN_3x.yaml"))
     cfg.MODEL.ROI_HEADS.SCORE_THRESH_TEST = 0.5 
-    cfg.MODEL.WEIGHTS = "/data/lvjin/code/detectorn2/model_final_68b088.pkl"
+    cfg.MODEL.WEIGHTS = "/workspace/AniMer/data/detectron2/model_final_68b088.pkl"
     detector = detectron2.engine.DefaultPredictor(cfg)
 
     img_paths = sorted([img for end in args.file_type for img in Path(args.img_folder).glob(end)])
+    if len(img_paths) == 0:
+        raise ValueError(f"No images found in {args.img_folder} with file types {args.file_type}")
     for img_path in img_paths:
         img_cv2 = cv2.imread(str(img_path))
         img_cv2 = cv2.cvtColor(img_cv2, cv2.COLOR_BGR2RGB)
 
         # Detect humans in image
         det_out = detector(img_cv2)
+        print(f"\n[DEBUG] Image: {img_path}")
+        print(f"Detected classes: {det_out['instances'].pred_classes.cpu().numpy()}")
+        print(f"Detected scores: {det_out['instances'].scores.cpu().numpy()}")
 
         det_instances = det_out['instances']
         valid_idx = [i for i, (c, s) in enumerate(zip(det_instances.pred_classes, det_instances.scores)) if ((c in [15, 16, 17, 18, 19, 21, 22]) & (s > 0.7))]
+        print(f"[DEBUG] valid detection count: {len(valid_idx)}")
+
         boxes = det_instances.pred_boxes.tensor[valid_idx].cpu().numpy()
 
         # Run AniMer on detected animals
