@@ -41,7 +41,6 @@ def main():
     args = parser.parse_args()
 
     model, model_cfg = load_amr(args.checkpoint)
-    print("Current working directory[2]:", os.getcwd())
 
     device = torch.device('cuda') if torch.cuda.is_available() else torch.device('cpu')
     model = model.to(device)

@@ -168,3 +168,9 @@ demo_out/
 data/AniMer*/
 data/backbone.pth
 logs/
+data/animal3d/*
+data/detectron2/*
+test_data/
+data/Animal_Kingdom_test
+data/control_animal3dlatest
+data/awol
