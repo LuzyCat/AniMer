@@ -73,7 +73,7 @@ def main():
         print(f"Detected scores: {det_out['instances'].scores.cpu().numpy()}")
 
         det_instances = det_out['instances']
-        valid_idx = [i for i, (c, s) in enumerate(zip(det_instances.pred_classes, det_instances.scores)) if ((c in [15, 16, 17, 18, 19, 21, 22]) & (s > 0.7))]
+        valid_idx = [i for i, (c, s) in enumerate(zip(det_instances.pred_classes, det_instances.scores)) if ((c in [15, 16, 17, 18, 19,20, 21, 22, 23, 24]) & (s > 0.7))]
         print(f"[DEBUG] valid detection count: {len(valid_idx)}")
 
         boxes = det_instances.pred_boxes.tensor[valid_idx].cpu().numpy()

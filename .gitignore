@@ -174,3 +174,6 @@ test_data/
 data/Animal_Kingdom_test
 data/control_animal3dlatest
 data/awol
+
+# data
+*.tar.gz
